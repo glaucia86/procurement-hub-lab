@@ -1,41 +1,41 @@
 <div align="center">
   <h1>Procurement Hub Lab</h1>
-  <p><strong>De um incidente de aprovação a um pull request verificado</strong></p>
-  <p>Investigue uma falha de orçamento em um app de compras, implemente uma correção e prove o resultado com testes e dados do PostgreSQL.</p>
+  <p><strong>From a purchase approval incident to a verified pull request</strong></p>
+  <p>Investigate a budget failure in a procurement app, implement a fix, and prove it with tests and data from PostgreSQL.</p>
   <p>
-    <a href="https://glaucia86.github.io/procurement-hub-lab/pt-br/"><strong>Tutorial em português</strong></a>
-    · <a href="https://glaucia86.github.io/procurement-hub-lab/es/"><strong>Tutorial en español</strong></a>
-    · <a href="https://glaucia86.github.io/procurement-hub-lab/en/"><strong>English tutorial</strong></a>
+    <a href="https://glaucia86.github.io/procurement-hub-lab/en/"><strong>Start the English tutorial</strong></a>
+    · <a href="https://glaucia86.github.io/procurement-hub-lab/pt-br/"><strong>Português</strong></a>
+    · <a href="https://glaucia86.github.io/procurement-hub-lab/es/"><strong>Español</strong></a>
   </p>
-  <img src="assets/procurement-hub.webp" width="920" alt="Painel do Procurement Hub com a fila de aprovações, o orçamento disponível e os detalhes da compra selecionada">
-  <p><sub>Ambiente de demonstração do Procurement Hub com dados fictícios.</sub></p>
+  <img src="assets/procurement-hub.webp" width="920" alt="Procurement Hub dashboard with the approval queue, available budget, and selected purchase details">
+  <p><sub>The Procurement Hub demo runs on synthetic data.</sub></p>
 </div>
 
-> A publicação inicial do tutorial e dos downloads aguarda o merge. [Acompanhe o PR #25](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/pull/25)
+> Explore the full walkthrough on the tutorial site. The starter files will be available with the first release. [Track the release in PR #25](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/pull/25)
 
-## O desafio
+## The challenge
 
-Duas solicitações de **US$ 7.000** disputam o orçamento de um centro de custo. As aprovações acontecem ao mesmo tempo e estouram o orçamento.
+Two purchase requests for **US$7,000** share a cost-center budget. Both approvals go through at the same time, and the cost center overspends.
 
-| Orçamento inicial | Total comprometido | Excesso |
+| Budget | Amount committed | Overspend |
 | --- | --- | --- |
-| US$ 10.000 | US$ 14.000 | **US$ 4.000** |
+| US$10,000 | US$14,000 | **US$4,000** |
 
-Esse é o incidente **PH-42**. Seu trabalho é investigar o que aconteceu e corrigir o fluxo para que o orçamento seja respeitado, preservando os limites de aprovação, a separação entre empresas e o histórico de auditoria.
+This is **PH-42**. Investigate the incident and fix the approval flow while preserving approval limits, tenant isolation, and the audit trail.
 
-Você faz o exercício no seu computador, no seu ritmo. O tutorial inclui explicações curtas, botões para copiar comandos, resultados esperados e dicas que você pode abrir quando precisar. Basta saber o básico de Git e terminal. Você pode trabalhar por conta própria ou com um assistente de código.
+Work through the exercise locally at your own pace. The tutorial gives you short explanations, copyable commands, expected results, and hints you can reveal when you need them. You'll need basic Git and terminal skills. A coding assistant is optional.
 
-## Início rápido
+## Quick start
 
-### 1. Prepare as ferramentas
+### 1. Install the tools
 
-| Ferramenta | Para que serve |
+| Tool | What it does |
 | --- | --- |
-| [Git 2.40 ou superior](https://git-scm.com/install/) | Abre a edição inicial e registra sua tentativa em uma branch própria. |
-| [Bun 1.4.5](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) | Instala as dependências fixadas e executa o app e os testes. |
-| [Docker Compose v2](https://docs.docker.com/compose/install/) | Inicia um PostgreSQL local com dados fictícios. |
+| [Git 2.40 or later](https://git-scm.com/install/) | Opens the starter checkout and tracks your changes on a separate branch. |
+| [Bun 1.4.5](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) | Installs pinned dependencies and runs the app and tests. |
+| [Docker Compose v2](https://docs.docker.com/compose/install/) | Starts a local PostgreSQL database with synthetic data. |
 
-Inicie o Docker e confirme que o Bun está na versão `1.4.5`.
+Start Docker. Check that Bun reports version `1.4.5` and that Docker can reach its engine.
 
 ```sh
 git --version
@@ -44,11 +44,11 @@ docker compose version
 docker info
 ```
 
-### 2. Baixe a edição inicial
+### 2. Download the starter
 
-Salve **`starter.bundle`** e **`manifest.json`** na mesma pasta. Use os dois arquivos da mesma versão. [Downloads da Release](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/tag/lab-v1.0.0)
+Save **`starter.bundle`** and **`manifest.json`** from the same release in one folder. [Lab releases](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases)
 
-Abra um terminal na pasta onde salvou os arquivos.
+Open a terminal in that folder.
 
 ```sh
 git clone --branch workshop/starter --single-branch --no-tags ./starter.bundle procurement-hub-lab
@@ -57,16 +57,16 @@ git rev-parse HEAD
 git rev-list --count HEAD
 ```
 
-O SHA deve coincidir com `starter.commit` no manifesto. A última linha deve mostrar `1`. Depois de conferir, crie sua branch e remova a referência ao arquivo de origem.
+The SHA should match `starter.commit` in the manifest. The last command should print `1`. Once you've checked both, create your branch and remove the reference to the bundle file.
 
 ```sh
 git switch -c fix/ph42-my-attempt
 git remote remove origin
 ```
 
-### 3. Abra o Procurement Hub
+### 3. Run Procurement Hub
 
-Copie a configuração local na pasta do laboratório.
+Copy the example environment file from inside the lab folder.
 
 **Windows · PowerShell**
 
@@ -74,7 +74,7 @@ Copie a configuração local na pasta do laboratório.
 Copy-Item .env.example .env
 ```
 
-**macOS e Ubuntu · Bash ou zsh**
+**macOS and Ubuntu · Bash or zsh**
 
 ```sh
 cp .env.example .env
@@ -86,27 +86,27 @@ bun run lab:bootstrap
 bun run dev
 ```
 
-Mantenha o servidor aberto. Em outro terminal, na mesma pasta, confira se o app e o banco estão prontos.
+Keep the server running. Open a second terminal in the same folder and check that the app and database are ready.
 
 ```sh
 bun run lab:doctor
 ```
 
-Procure `"status":"pass"` e `"healthStatus":200`. No app, escolha **Northstar Requester** para entrar no painel. [Abrir o app local](http://127.0.0.1:3000/home)
+Look for `"status":"pass"` and `"healthStatus":200`. In the app, choose **Northstar Requester** to open the dashboard. [Open the local app](http://127.0.0.1:3000/home)
 
-## Continue o exercício
+## Continue the exercise
 
-| Etapa | O que você faz |
+| Step | What you'll do |
 | --- | --- |
-| **Investigar** | Leia o caso e defina qual regra de orçamento deve continuar verdadeira quando aprovações acontecem juntas. |
-| **Corrigir** | Implemente sua proposta e use um teste de regressão para conferir o estado gravado no banco. |
-| **Verificar** | Rode a verificação completa e confira o resultado, o SHA do commit e os relatórios que ficam após a limpeza. |
-| **Registrar** | Prepare um rascunho de PR para outra pessoa reproduzir sua verificação e encerre o ambiente. |
+| **Investigate** | Read the incident and identify the budget rule that must hold during concurrent approvals. |
+| **Fix** | Implement your change and use a regression test to check the state saved in the database. |
+| **Verify** | Run the full check and confirm its result, the commit SHA, and the reports retained after cleanup. |
+| **Record** | Draft a pull request that lets someone repeat your checks, then shut down the lab. |
 
-Retome na etapa de investigação no idioma que preferir. [Português](https://glaucia86.github.io/procurement-hub-lab/pt-br/#investigate) · [Español](https://glaucia86.github.io/procurement-hub-lab/es/#investigate) · [English](https://glaucia86.github.io/procurement-hub-lab/en/#investigate)
+Pick up at the investigation step in your preferred language. [English](https://glaucia86.github.io/procurement-hub-lab/en/#investigate) · [Português](https://glaucia86.github.io/procurement-hub-lab/pt-br/#investigate) · [Español](https://glaucia86.github.io/procurement-hub-lab/es/#investigate)
 
-## Código, guia e licenças
+## Source and licenses
 
-O código do app, as especificações de engenharia e as Releases estão no [repositório do Procurement Hub](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop). A edição inicial tem histórico próprio para você concluir o exercício antes de consultar a referência.
+The app source, engineering specifications, and downloads live in the project repository. The starter has its own Git history so you can finish the exercise before consulting the reference implementation. [Procurement Hub source repository](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop)
 
-Criado por Glaucia Lemos. O código original usa MIT e o conteúdo original do tutorial usa CC BY 4.0. [Autoria](https://github.com/glaucia86) · [Licença do código](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/blob/main/LICENSE) · [Licença do guia](https://creativecommons.org/licenses/by/4.0/)
+Created by Glaucia Lemos. Original code uses the MIT license, and original tutorial content uses CC BY 4.0. [Author](https://github.com/glaucia86) · [Code license](https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/blob/main/LICENSE) · [Tutorial license](https://creativecommons.org/licenses/by/4.0/)

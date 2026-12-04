@@ -8,6 +8,10 @@ on:
         type: string
         required: true
         default: lab-v1.0.0
+      preview:
+        description: Publish the first tutorial preview while starter downloads are pending
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,12 +29,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Check out the preview publisher
+        if: inputs.preview
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Verify version format
+        if: ${{ !inputs.preview }}
         run: '[[ "$LAB_RELEASE_TAG" =~ ^lab-v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: glaucia86/grokbot-enterprise-engineering-workshop
-          ref: refs/tags/${{ inputs.release }}
+          ref: ${{ inputs.preview && '69df62700054cd8e355fae838a072ea7212d0966' || format('refs/tags/{0}', inputs.release) }}
           path: exercise
           persist-credentials: false
       - uses: oven-sh/setup-bun@ecf28ddc73e819eb6fa29df6b34ef8921c743461 # v2.1.3
@@ -38,6 +48,7 @@ jobs:
           bun-version: '1.4.5'
           no-cache: true
       - name: Verify the public starter and its source
+        if: ${{ !inputs.preview }}
         working-directory: exercise
         run: |
           download="https://github.com/glaucia86/grokbot-enterprise-engineering-workshop/releases/download/$LAB_RELEASE_TAG"
@@ -56,6 +67,9 @@ jobs:
         working-directory: exercise
       - run: bun run site:verify
         working-directory: exercise
+      - name: Mark unavailable starter downloads in the preview
+        if: inputs.preview
+        run: bun preview.ts exercise/artifacts/lab-site
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: exercise/artifacts/lab-site/
